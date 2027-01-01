@@ -1,0 +1,18 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    // One pull request for the JDK and the runner, so one new image.
+    "group:allNonMajor",
+  ],
+  timezone: "Europe/Paris",
+  schedule: ["* 20-23 * * 3"],
+  packageRules: [
+    {
+      description: "The projects choose their major version of Java, in their own setup-java",
+      matchPackageNames: ["eclipse-temurin"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+  ],
+}
