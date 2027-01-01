@@ -1,16 +1,13 @@
 name: Java
 
 on:
+  # No `paths` here: `main` requires this check, and a pull request that does not start it could never be merged.
   pull_request:
-    paths:
-      - "java/**"
-      - ".github/scripts/**"
-      - ".github/workflows/java.yaml"
   push:
     branches: [main]
+    # Only what goes in the image: each image published is one more for the nodes to download.
     paths:
       - "java/**"
-      - ".github/workflows/java.yaml"
 
 permissions:
   contents: read

@@ -27,7 +27,7 @@ Another version or distribution is downloaded, as on the official image.
 ## Versions
 
 A merge that changes a folder publishes its image as `1.0.<number of the run>`. Renovate proposes the new versions of the
-runner and of the tools.
+runner and of the tools, and merges them once the tests pass. Only a new major version waits for someone to merge it.
 
 Each image published also gets a [release](https://github.com/Zomzorg/github-runners/releases), `java-1.0.<number>`, that lists
 what changed since the previous one. Where the image is used, Renovate copies it in its pull request.

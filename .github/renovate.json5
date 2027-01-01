@@ -7,7 +7,14 @@
   ],
   timezone: "Europe/Paris",
   schedule: ["* 20-23 * * 3"],
+  // GitHub only waits for the checks that `main` requires, Renovate for all of them.
+  platformAutomerge: false,
   packageRules: [
+    {
+      description: "Merge what passes the tests. The cluster only takes the new image through a pull request of its own",
+      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
+      automerge: true,
+    },
     {
       description: "The projects choose their major version of Java, in their own setup-java",
       matchPackageNames: ["eclipse-temurin"],
