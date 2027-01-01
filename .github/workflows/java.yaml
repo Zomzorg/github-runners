@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "java/**"
+      - ".github/scripts/**"
       - ".github/workflows/java.yaml"
   push:
     branches: [main]
@@ -23,6 +24,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Preview the release notes
+        # Naming the shell turns on pipefail, so that a failure of the script fails the step.
+        shell: bash
+        run: .github/scripts/release-notes.sh java next | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Build
         run: docker build --tag java java
@@ -63,19 +71,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
       packages: write
+    env:
+      VERSION: 1.0.${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # The release notes compare with the tag of the previous release.
+          fetch-depth: 0
 
       - name: Build and push
         env:
           # Plain increasing numbers: Renovate reads what follows a hyphen as another variant of the image.
-          IMAGE: ghcr.io/zomzorg/github-runners/java:1.0.${{ github.run_number }}
+          IMAGE: ghcr.io/zomzorg/github-runners/java:${{ env.VERSION }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker build --provenance=false --tag "$IMAGE" java
           docker push "$IMAGE"
           echo "Published \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # Renovate copies these notes in the pull requests that update the image: it looks for the tag <folder>-<version>.
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: java-${{ env.VERSION }}
+        run: |
+          .github/scripts/release-notes.sh java "$TAG" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
