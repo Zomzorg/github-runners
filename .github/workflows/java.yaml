@@ -20,9 +20,21 @@ jobs:
     name: Build & Test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      # The number of the run makes each tag unique, also when only the Dockerfile changes.
+      - name: Name the version after the runner and the JDK
+        id: tag
+        run: |
+          runner="$(sed -nE 's/^FROM .*\/actions-runner:([0-9.]+)$/\1/p' java/Dockerfile)"
+          jdk="$(sed -nE 's/^FROM eclipse-temurin:([0-9.]+)_.*/\1/p' java/Dockerfile)"
+          tag="$runner-jdk$jdk-$GITHUB_RUN_NUMBER"
+          echo "$tag" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+-jdk[0-9]+[0-9.]*-[0-9]+$'
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: docker build --tag java java
@@ -71,8 +83,7 @@ jobs:
 
       - name: Build and push
         env:
-          # Plain increasing numbers: Renovate reads what follows a hyphen as another variant of the image.
-          IMAGE: ghcr.io/zomzorg/github-runners/java:1.0.${{ github.run_number }}
+          IMAGE: ghcr.io/zomzorg/github-runners/java:${{ needs.test.outputs.tag }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin

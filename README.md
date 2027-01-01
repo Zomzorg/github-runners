@@ -26,8 +26,17 @@ Another version or distribution is downloaded, as on the official image.
 
 ## Versions
 
-A merge that changes a folder publishes its image as `1.0.<number of the run>`. Renovate proposes the new versions of the
-runner and of the tools.
+A merge that changes a folder publishes its image. The tag of `java` is `<runner>-jdk<JDK>-<number of the run>`, for example
+`2.339.1-jdk25.0.5.1-3`. Renovate proposes the new versions of the runner and of the tools here.
+
+Where the image is used, Renovate needs a rule to read that tag. It keeps the major version of Java:
+
+```json5
+{
+  matchPackageNames: ["ghcr.io/zomzorg/github-runners/java"],
+  versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-jdk(?<compatibility>\\d+)[\\d.]*-(?<build>\\d+)$",
+}
+```
 
 ## Rules
 
