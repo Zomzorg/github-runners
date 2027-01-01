@@ -7,7 +7,7 @@
   ],
   timezone: "Europe/Paris",
   schedule: ["* 20-23 * * 3"],
-  // `main` requires no check, so GitHub could merge before the end of the tests. Renovate waits for them.
+  // GitHub only waits for the checks that `main` requires, Renovate for all of them.
   platformAutomerge: false,
   packageRules: [
     {
